@@ -54,13 +54,13 @@ jobs:
       # RSpec and PHPUnit are experimental (not verified on a real install by the
       # author), so these steps are the first real check of those adapters.
       # Ubuntu and macOS only: Windows runners skip the Ruby and PHP suites.
-      - uses: ruby/setup-ruby@v1
+      - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1
         if: runner.os != 'Windows'
         with:
           ruby-version: '3.3'
       - run: gem install rspec
         if: runner.os != 'Windows'
-      - uses: shivammathur/setup-php@v2
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # v2
         if: runner.os != 'Windows'
         with:
           php-version: '8.3'
