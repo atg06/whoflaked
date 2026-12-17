@@ -1,0 +1,81 @@
+name: whoflaked
+description: Find flaky tests and the test that broke them (Jest, Vitest, Mocha, pytest, Go, RSpec, PHPUnit).
+author: atg06
+branding:
+  icon: search
+  color: orange
+inputs:
+  args:
+    description: Arguments for whoflaked, e.g. "--repeat 5 --shuffles 10 --html".
+    required: false
+    default: ''
+  working-directory:
+    description: Folder of the project to check.
+    required: false
+    default: '.'
+  out-dir:
+    description: Folder (relative to working-directory) where reports are written and uploaded from. Passed to whoflaked as --out.
+    required: false
+    default: '.whoflaked'
+  upload-report:
+    description: Upload the report folder (out-dir) as a workflow artifact.
+    required: false
+    default: 'true'
+  comment:
+    description: "On pull_request events, post the markdown report as a sticky PR comment (updated in place on every run). Needs `permissions: pull-requests: write`; fork PRs have a read-only token and are skipped with a warning."
+    required: false
+    default: 'false'
+outputs:
+  exit-code:
+    description: 0 = nothing found, 1 = findings, 2 = error.
+    value: ${{ steps.run.outputs.exit-code }}
+runs:
+  using: composite
+  steps:
+    - id: run
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      env:
+        WHOFLAKED_ARGS: ${{ inputs.args }}
+        WHOFLAKED_OUT: ${{ inputs.out-dir }}
+      run: |
+        set +e
+        # Inputs reach the shell only through env vars (never expanded inline in this
+        # script). Word splitting of WHOFLAKED_ARGS is intended (several
+        # flags); globbing is not, so "*" in an argument stays a literal.
+        set -f
+        node "$GITHUB_ACTION_PATH/bin/whoflaked.js" --out "$WHOFLAKED_OUT" $WHOFLAKED_ARGS
+        code=$?
+        echo "exit-code=$code" >> "$GITHUB_OUTPUT"
+        exit $code
+    - if: always() && inputs.upload-report == 'true'
+      uses: actions/upload-artifact@v4
+      with:
+        name: whoflaked-report
+        path: ${{ inputs.working-directory }}/${{ inputs.out-dir }}
+        include-hidden-files: true
+        if-no-files-found: ignore
+    - if: always() && inputs.comment == 'true' && github.event_name == 'pull_request'
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      env:
+        GITHUB_TOKEN: ${{ github.token }}
+        GH_TOKEN: ${{ github.token }}
+        WHOFLAKED_OUT: ${{ inputs.out-dir }}
+        WF_REPO: ${{ github.repository }}
+        WF_PR: ${{ github.event.pull_request.number }}
+      run: |
+        # Sticky comment: update the comment that carries the hidden marker AND was written by
+        # the Actions bot (anyone else's comment with the marker is ignored), else create one.
+        report="$WHOFLAKED_OUT/report.md"
+        if [ ! -f "$report" ]; then echo "::warning::whoflaked: no $report to comment (was --no-save used?)"; exit 0; fi
+        body="${RUNNER_TEMP:-/tmp}/whoflaked-comment.md"
+        { echo '<!-- whoflaked -->'; head -c 60000 "$report"; } > "$body"
+        id=$(gh api --paginate "repos/$WF_REPO/issues/$WF_PR/comments" --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | contains("<!-- whoflaked -->"))) | .id' | sed -n 1p) || id=''
+        if [ -n "$id" ]; then
+          gh api --method PATCH "repos/$WF_REPO/issues/comments/$id" -F body=@"$body" > /dev/null \
+            || echo "::warning::whoflaked: could not update the PR comment (read-only token on a fork PR, or missing pull-requests: write)"
+        else
+          gh api --method POST "repos/$WF_REPO/issues/$WF_PR/comments" -F body=@"$body" > /dev/null \
+            || echo "::warning::whoflaked: could not create the PR comment (read-only token on a fork PR, or missing pull-requests: write)"
+        fi

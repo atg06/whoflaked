@@ -1,0 +1,12 @@
+{
+  "name": "whoflaked/phpunit-app",
+  "description": "Fixture: a PHPUnit suite with every kind of flaky test planted on purpose.",
+  "type": "project",
+  "require-dev": {
+    "phpunit/phpunit": "^10.5 || ^11.5 || ^12.0"
+  },
+  "autoload": {
+    "psr-4": { "App\\": "src/" }
+  },
+  "config": { "sort-packages": true }
+}

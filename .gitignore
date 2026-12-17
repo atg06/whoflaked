@@ -1,0 +1,25 @@
+node_modules
+.whoflaked/
+__pycache__/
+.pytest_cache/
+*.pyc
+test/fixtures/*/.flip
+test/fixtures/*/.db
+test/fixtures/*/package-lock.json
+.DS_Store
+ofis/
+
+# Added by pre-publish check
+dist/
+coverage/
+*.log
+.env
+.env.*
+*.pem
+*.key
+*.keystore
+*.jks
+Thumbs.db
+*.orig
+*.rej
+.claude/

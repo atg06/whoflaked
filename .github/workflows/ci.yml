@@ -1,0 +1,89 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  unit:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        node: [18, 20, 22, 24]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - run: npm test
+
+  integration:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install pytest
+      # vitest-app needs Node >= 22 (this job pins 22). jest-config-app and
+      # vitest-config-app reuse these node_modules (linked by the test helper),
+      # pytest-plugin-app only needs pytest. mocha-app has its own node_modules.
+      - run: npm install --no-audit --no-fund
+        working-directory: test/fixtures/vitest-app
+      - run: npm install --no-audit --no-fund
+        working-directory: test/fixtures/jest-app
+      - run: npm install --no-audit --no-fund
+        working-directory: test/fixtures/mocha-app
+      # Go: go-app is a plain module (no dependencies).
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+          cache: false
+      # RSpec and PHPUnit are experimental (not verified on a real install by the
+      # author), so these steps are the first real check of those adapters.
+      # Ubuntu and macOS only: Windows runners skip the Ruby and PHP suites.
+      - uses: ruby/setup-ruby@v1
+        if: runner.os != 'Windows'
+        with:
+          ruby-version: '3.3'
+      - run: gem install rspec
+        if: runner.os != 'Windows'
+      - uses: shivammathur/setup-php@v2
+        if: runner.os != 'Windows'
+        with:
+          php-version: '8.3'
+          tools: composer
+      - run: composer install --no-interaction --no-progress
+        if: runner.os != 'Windows'
+        working-directory: test/fixtures/phpunit-app
+      - run: npm run test:integration
+
+  action:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+        working-directory: test/fixtures/jest-app
+      - id: wf
+        uses: ./
+        with:
+          working-directory: test/fixtures/jest-app
+          out-dir: wf-out
+          args: --seed 42 --html --fail-on none
+      - run: test "${{ steps.wf.outputs.exit-code }}" = "0"
+      - run: test -f test/fixtures/jest-app/wf-out/report.html && test -f test/fixtures/jest-app/wf-out/report.json

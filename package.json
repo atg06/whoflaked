@@ -1,0 +1,56 @@
+{
+  "name": "whoflaked",
+  "version": "2.0.0",
+  "description": "Find flaky tests, name the test that broke them and show what it leaked (module state, env, files). Order-dependent vs non-deterministic. Jest, Vitest, pytest, Go, Mocha, RSpec, PHPUnit. Multi-language. Zero dependencies.",
+  "type": "module",
+  "bin": {
+    "whoflaked": "bin/whoflaked.js"
+  },
+  "files": [
+    "bin",
+    "src",
+    "!**/__pycache__",
+    "!**/*.pyc",
+    "action.yml",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18.18"
+  },
+  "scripts": {
+    "test": "node test/run.mjs test/unit",
+    "test:integration": "node test/run.mjs test/integration",
+    "test:all": "node test/run.mjs test/unit && node test/run.mjs test/integration"
+  },
+  "keywords": [
+    "flaky",
+    "flaky-tests",
+    "test-pollution",
+    "order-dependent",
+    "jest",
+    "vitest",
+    "pytest",
+    "mocha",
+    "go",
+    "golang",
+    "rspec",
+    "phpunit",
+    "mcp",
+    "model-context-protocol",
+    "testing",
+    "ci",
+    "bisect",
+    "delta-debugging"
+  ],
+  "homepage": "https://github.com/atg06/whoflaked#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/atg06/whoflaked.git"
+  },
+  "bugs": {
+    "url": "https://github.com/atg06/whoflaked/issues"
+  },
+  "author": "atg06",
+  "license": "Apache-2.0"
+}

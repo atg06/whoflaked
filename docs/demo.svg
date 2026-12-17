@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="1064" viewBox="0 0 980 1064" role="img" aria-label="whoflaked terminal output">
+<rect width="980" height="1064" rx="12" fill="#0d1117"/>
+<circle cx="24" cy="22" r="6" fill="#ff5f57"/><circle cx="44" cy="22" r="6" fill="#febc2e"/><circle cx="64" cy="22" r="6" fill="#28c840"/>
+<text x="490" y="27" text-anchor="middle" fill="#7d8590" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="13">$ npx whoflaked</text>
+<g font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="13.5" xml:space="preserve">
+<text x="22" y="52"></text>
+<text x="22" y="71"><tspan fill="#e6edf3" font-weight="700">whoflaked</tspan><tspan fill="#e6edf3"> </tspan><tspan fill="#7d8590">·</tspan><tspan fill="#e6edf3"> pytest 9.1.1 </tspan><tspan fill="#7d8590">·</tspan><tspan fill="#e6edf3"> 11 full runs (3 in order, 5 shuffled, 3 re-checks) + 60 targeted </tspan><tspan fill="#7d8590">·</tspan><tspan fill="#e6edf3"> 24.1 s</tspan></text>
+<text x="22" y="90"></text>
+<text x="22" y="109"><tspan fill="#ff6b5e">✗</tspan><tspan fill="#e6edf3"> </tspan><tspan fill="#ff6b5e" font-weight="700">ORDER-DEPENDENT (POLLUTED)</tspan><tspan fill="#e6edf3">  tests/test_combo.py::test_default_theme_is_light</tspan></text>
+<text x="22" y="128"><tspan fill="#e6edf3">    fails after all of: </tspan><tspan fill="#e6edf3" font-weight="700">tests/test_combo.py::TestFeatureFlags::test_enables_beta</tspan></text>
+<text x="22" y="147"><tspan fill="#e6edf3">                        </tspan><tspan fill="#e6edf3" font-weight="700">tests/test_combo.py::TestFeatureFlags::test_enables_dark_mode</tspan><tspan fill="#5fd38d">  ✓ confirmed</tspan></text>
+<text x="22" y="166"><tspan fill="#e6edf3">    </tspan><tspan fill="#7d8590">No single earlier test is enough: it takes all of these together.</tspan></text>
+<text x="22" y="185"><tspan fill="#e6edf3">    </tspan><tspan fill="#5cc8f2">changed: app_state.FLAGS  set() → {'beta'}   (by test_enables_beta)</tspan></text>
+<text x="22" y="204"><tspan fill="#e6edf3">    </tspan><tspan fill="#5cc8f2">changed: app_state.FLAGS  {'beta'} → {'dark', 'beta'}   (by test_enables_dark_mode)</tspan></text>
+<text x="22" y="223"><tspan fill="#e6edf3">    </tspan><tspan fill="#7d8590">passes on its own; fails only when certain tests run first</tspan></text>
+<text x="22" y="242"><tspan fill="#e6edf3">    </tspan><tspan fill="#7d8590">error:</tspan><tspan fill="#e6edf3"> AssertionError: assert not {'beta', 'dark'} &lt;= {'beta', 'dark'}</tspan></text>
+<text x="22" y="261"><tspan fill="#e6edf3">    </tspan><tspan fill="#7d8590">failed 6/11 runs (55%; 95% CI 28%–79%)</tspan></text>
+<text x="22" y="280"></text>
+<text x="22" y="299"><tspan fill="#ff6b5e">✗</tspan><tspan fill="#e6edf3"> </tspan><tspan fill="#ff6b5e" font-weight="700">ORDER-DEPENDENT (POLLUTED)</tspan><tspan fill="#e6edf3">  tests/test_other_module.py::test_cache_clean_in_other_module</tspan></text>
+<text x="22" y="318"><tspan fill="#e6edf3">    fails after: </tspan><tspan fill="#e6edf3" font-weight="700">tests/test_state.py::test_stores_item</tspan><tspan fill="#5fd38d">  ✓ confirmed</tspan></text>
+<text x="22" y="337"><tspan fill="#e6edf3">    </tspan><tspan fill="#5cc8f2">changed: app_state.CACHE  [] → ['item']</tspan></text>
+<text x="22" y="356"><tspan fill="#e6edf3">    </tspan><tspan fill="#7d8590">passes on its own; fails only when certain tests run first</tspan></text>
+<text x="22" y="375"><tspan fill="#e6edf3">    </tspan><tspan fill="#7d8590">error:</tspan><tspan fill="#e6edf3"> AssertionError: assert ['item'] == []</tspan></text>
+<text x="22" y="394"><tspan fill="#e6edf3">    </tspan><tspan fill="#7d8590">failed 2/11 runs (18%; 95% CI 5%–48%)</tspan></text>
+<text x="22" y="413"></text>
+<text x="22" y="432"><tspan fill="#ff6b5e">✗</tspan><tspan fill="#e6edf3"> </tspan><tspan fill="#ff6b5e" font-weight="700">ORDER-DEPENDENT (POLLUTED)</tspan><tspan fill="#e6edf3">  tests/test_state.py::test_cache_starts_empty</tspan></text>
+<text x="22" y="451"><tspan fill="#e6edf3">    fails after: </tspan><tspan fill="#e6edf3" font-weight="700">tests/test_state.py::test_stores_item</tspan><tspan fill="#5fd38d">  ✓ confirmed</tspan></text>
+<text x="22" y="470"><tspan fill="#e6edf3">    </tspan><tspan fill="#5cc8f2">changed: app_state.CACHE  [] → ['item']</tspan></text>
+<text x="22" y="489"><tspan fill="#e6edf3">    </tspan><tspan fill="#7d8590">passes on its own; fails only when certain tests run first</tspan></text>
+<text x="22" y="508"><tspan fill="#e6edf3">    </tspan><tspan fill="#7d8590">error:</tspan><tspan fill="#e6edf3"> AssertionError: assert ['item'] == []</tspan></text>
+<text x="22" y="527"><tspan fill="#e6edf3">    </tspan><tspan fill="#7d8590">failed 2/11 runs (18%; 95% CI 5%–48%)</tspan></text>
+<text x="22" y="546"></text>
+<text x="22" y="565"><tspan fill="#ff6b5e">✗</tspan><tspan fill="#e6edf3"> </tspan><tspan fill="#ff6b5e" font-weight="700">ORDER-DEPENDENT (POLLUTED)</tspan><tspan fill="#e6edf3">  tests/test_state.py::test_reports_size_zero_on_boot</tspan></text>
+<text x="22" y="584"><tspan fill="#e6edf3">    fails after: </tspan><tspan fill="#e6edf3" font-weight="700">tests/test_state.py::test_stores_item</tspan><tspan fill="#5fd38d">  ✓ confirmed</tspan></text>
+<text x="22" y="603"><tspan fill="#e6edf3">    </tspan><tspan fill="#5cc8f2">changed: app_state.CACHE  [] → ['item']</tspan></text>
+<text x="22" y="622"><tspan fill="#e6edf3">    </tspan><tspan fill="#7d8590">passes on its own; fails only when certain tests run first</tspan></text>
+<text x="22" y="641"><tspan fill="#e6edf3">    </tspan><tspan fill="#7d8590">error:</tspan><tspan fill="#e6edf3"> AssertionError: assert 1 == 0</tspan></text>
+<text x="22" y="660"><tspan fill="#e6edf3">    </tspan><tspan fill="#7d8590">failed 5/11 runs (45%; 95% CI 21%–72%)</tspan></text>
+<text x="22" y="679"></text>
+<text x="22" y="698"><tspan fill="#ff6b5e">✗</tspan><tspan fill="#e6edf3"> </tspan><tspan fill="#ff6b5e" font-weight="700">ORDER-DEPENDENT (NEEDS SETUP)</tspan><tspan fill="#e6edf3">  tests/test_state.py::test_formats_with_active_locale</tspan></text>
+<text x="22" y="717"><tspan fill="#e6edf3">    passes only after: </tspan><tspan fill="#e6edf3" font-weight="700">tests/test_state.py::test_switches_locale</tspan><tspan fill="#5fd38d">  ✓ confirmed</tspan></text>
+<text x="22" y="736"><tspan fill="#e6edf3">    </tspan><tspan fill="#5cc8f2">changed: app_state.SETTINGS['locale']  'en' → 'tr'</tspan></text>
+<text x="22" y="755"><tspan fill="#e6edf3">    </tspan><tspan fill="#7d8590">fails on its own; passes only when certain tests run first</tspan></text>
+<text x="22" y="774"><tspan fill="#e6edf3">    </tspan><tspan fill="#7d8590">error:</tspan><tspan fill="#e6edf3"> AssertionError: assert 'en' == 'tr'</tspan></text>
+<text x="22" y="793"><tspan fill="#e6edf3">    </tspan><tspan fill="#7d8590">failed 5/11 runs (45%; 95% CI 21%–72%)</tspan></text>
+<text x="22" y="812"></text>
+<text x="22" y="831"><tspan fill="#f2c55c">~</tspan><tspan fill="#e6edf3"> </tspan><tspan fill="#f2c55c" font-weight="700">NON-DETERMINISTIC</tspan><tspan fill="#e6edf3">  tests/test_math.py::test_slow_service</tspan></text>
+<text x="22" y="850"><tspan fill="#e6edf3">    </tspan><tspan fill="#7d8590">flipped between pass and fail with the order unchanged</tspan></text>
+<text x="22" y="869"><tspan fill="#e6edf3">    </tspan><tspan fill="#7d8590">error:</tspan><tspan fill="#e6edf3"> assert (1 % 2) == 0</tspan></text>
+<text x="22" y="888"><tspan fill="#e6edf3">    </tspan><tspan fill="#7d8590">failed 5/11 runs (45%; 95% CI 21%–72%)</tspan></text>
+<text x="22" y="907"></text>
+<text x="22" y="926"><tspan fill="#d68cf2">■</tspan><tspan fill="#e6edf3"> </tspan><tspan fill="#d68cf2" font-weight="700">ALWAYS FAILING</tspan><tspan fill="#e6edf3">  tests/test_math.py::test_divides_bug</tspan></text>
+<text x="22" y="945"><tspan fill="#e6edf3">    </tspan><tspan fill="#7d8590">failed in every run and on its own</tspan></text>
+<text x="22" y="964"><tspan fill="#e6edf3">    </tspan><tspan fill="#7d8590">error:</tspan><tspan fill="#e6edf3"> assert (7 / 2) == 3</tspan></text>
+<text x="22" y="983"></text>
+<text x="22" y="1002"><tspan fill="#e6edf3">16 tests</tspan><tspan fill="#7d8590"> · </tspan><tspan fill="#5fd38d">9 stable</tspan><tspan fill="#7d8590"> · </tspan><tspan fill="#ff6b5e">5 order-dependent</tspan><tspan fill="#7d8590"> · </tspan><tspan fill="#f2c55c">1 non-deterministic</tspan><tspan fill="#7d8590"> · </tspan><tspan fill="#d68cf2">1 always failing</tspan></text>
+<text x="22" y="1021"><tspan fill="#7d8590">Reproduce these runs: whoflaked --seed 42</tspan></text>
+</g></svg>
