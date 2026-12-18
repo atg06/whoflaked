@@ -1,3 +1,5 @@
+import path from 'node:path';
+import os from 'node:os';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { parseArgs, main, bisectExitCode, detectExitCode } from '../../src/cli.js';
@@ -138,7 +140,7 @@ test('[OZ-012] detectExitCode: fail-on new looks only at tests new since the bas
 
 test('[OZ-012] main: history on an empty folder exits 0', async () => {
   const out = sink();
-  assert.equal(await main(['history', '--cwd', '/tmp', '--out', '/tmp/wf-no-history-here'], { stdout: out, stderr: sink() }), 0);
+  assert.equal(await main(['history', '--cwd', os.tmpdir(), '--out', path.join(os.tmpdir(), 'wf-no-history-here')], { stdout: out, stderr: sink() }), 0);
   assert.match(out.text, /No history yet/);
 });
 

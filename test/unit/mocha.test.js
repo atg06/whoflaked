@@ -103,7 +103,7 @@ test('[OZ-011] mocha: normalize builds the same ids as Jest and Vitest', () => {
 });
 
 test('[OZ-011] mocha: setup explains a missing or too old Mocha', async () => {
-  const dir = tmpDir();
+  const dir = fs.realpathSync.native(tmpDir()); // require.resolve returns real paths
   fs.writeFileSync(path.join(dir, 'package.json'), '{}');
   await assert.rejects(() => mocha.setup({ cwd: dir }), /Mocha is not installed/);
   const pkg = path.join(dir, 'node_modules', 'mocha');

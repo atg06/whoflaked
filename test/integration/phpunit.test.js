@@ -21,7 +21,8 @@ const skipPhp = hasPhp ? false : 'PHP is not installed (set WHOFLAKED_PHP to its
 /** Like copyFixture, plus the Composer vendor folder (linked, not copied). */
 function copyPhpFixture() {
   const dir = copyFixture('phpunit-app');
-  fs.symlinkSync(fs.realpathSync(path.join(FIXTURE, 'vendor')), path.join(dir, 'vendor'), 'junction');
+  fs.rmSync(path.join(dir, 'vendor'), { recursive: true, force: true }); // copyFixture copied it
+  fs.symlinkSync(fs.realpathSync.native(path.join(FIXTURE, 'vendor')), path.join(dir, 'vendor'), 'junction');
   return dir;
 }
 
@@ -137,7 +138,8 @@ test('[OZ-011] phpunit launcher: result lines and configuration copy, against a 
     await withSession(dir, [], async (s) => {
       assert.equal(s.info.version, '10.5.99');
       const full = await s.execute({ ids: null, seed: null }, 'baseline');
-      const f = (name) => `../../proj/tests/StubTest.php > Acme\\StubTest > ${name}`;
+      const rel = path.relative(fs.realpathSync.native(dir), '/proj/tests/StubTest.php').replaceAll('\\', '/');
+      const f = (name) => `${rel} > Acme\\StubTest > ${name}`;
       assert.deepEqual([...full.status].map(([id, st]) => [id.split(' > ').pop(), st]), [
         ['testPass', 'passed'], ['testFail', 'failed'], ['testBoom', 'failed'], ['testSkip', 'skipped'],
         ['testData with data set "two by three"', 'passed'], ['testData with data set #2', 'passed'],
@@ -153,7 +155,7 @@ test('[OZ-011] phpunit launcher: result lines and configuration copy, against a 
       assert.ok(rec.argv.includes('--order-by=defined'));
       assert.match(rec.config, /colors="true"/);
       // The copy lives outside the project, so the relative suite directory is now absolute.
-      assert.match(rec.config, new RegExp(`<directory>${escapeRe(path.join(fs.realpathSync(dir), 'tests'))}</directory>`));
+      assert.match(rec.config, new RegExp(`<directory>${escapeRe(path.join(fs.realpathSync.native(dir), 'tests'))}</directory>`));
       assert.doesNotMatch(rec.config, /stopOn/);
 
       // Subset: the suites are replaced by the file list, in order.
@@ -167,7 +169,7 @@ test('[OZ-011] phpunit launcher: result lines and configuration copy, against a 
       assert.ok(rec.argv.includes('--filter'));
       assert.match(rec.config, /<testsuites>\s*<testsuite name="whoflaked">\s*<file>\/proj\/tests\/Other\.php<\/file>\s*<file>\/proj\/tests\/StubTest\.php<\/file>\s*<\/testsuite>\s*<\/testsuites>/);
       assert.doesNotMatch(rec.config, /<directory>/);
-      assert.ok(!rec.configPath.startsWith(fs.realpathSync(dir)), 'the configuration copy is not written into the project');
+      assert.ok(!rec.configPath.startsWith(fs.realpathSync.native(dir)), 'the configuration copy is not written into the project');
       assert.deepEqual(fs.readdirSync(dir).filter((f) => f.startsWith('.whoflaked-')), []);
     });
   } finally {
@@ -176,8 +178,8 @@ test('[OZ-011] phpunit launcher: result lines and configuration copy, against a 
 });
 
 test('[OZ-011] phpunit launcher: kill -9 leaves the project folder clean; the copy sits in whoflaked temp with absolute paths', { skip: skipPhp }, async () => {
-  const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'wf-phpkill-')));
-  const tmp = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'wf-phpkill-tmp-')));
+  const dir = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'wf-phpkill-')));
+  const tmp = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'wf-phpkill-tmp-')));
   fs.mkdirSync(path.join(dir, 'vendor'), { recursive: true });
   fs.mkdirSync(path.join(dir, 'tests'));
   fs.copyFileSync(path.join(ROOT, 'test', 'fixtures', 'phpunit-stub', 'autoload.php'), path.join(dir, 'vendor', 'autoload.php'));

@@ -25,11 +25,13 @@ function tail(text, lines = 40) {
 export class Session {
   constructor({ cwd, runner, extraArgs = [], python, timeoutMs = 10 * 60 * 1000, onRun } = {}) {
     this.runner = runner;
-    this.ctx = { cwd, extraArgs, python, meta: new Map() };
+    // Test runners report real paths. A symlinked (macOS /var) or 8.3 short
+    // (Windows RUNNER~1) cwd would make every relative test id wrong.
+    this.ctx = { cwd: fs.realpathSync.native(cwd), extraArgs, python, meta: new Map() };
     this.timeoutMs = timeoutMs;
     this.onRun = onRun || (() => {});
     this.runs = [];
-    this.tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'whoflaked-'));
+    this.tmp = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'whoflaked-')));
     this.duplicates = new Set();
     this.defaultIndex = null; // id -> position in the first full run in the normal order
   }
